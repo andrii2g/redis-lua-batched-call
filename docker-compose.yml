@@ -1,0 +1,28 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    working_dir: /workspace
+    environment:
+      REDIS_URL: redis://redis:6379/15
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - .:/workspace
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: >
+      bash -lc "bash ./scripts/build-inline.sh &&
+      python -m pytest tests"
