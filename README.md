@@ -147,6 +147,8 @@ docker compose up -d redis
 docker compose run --rm tests
 ```
 
+The Redis container is exposed on host port `6380` to avoid conflicts with an existing local Redis on `6379`.
+
 ## Origin and references
 
 - Original gist: <https://gist.github.com/Andrey2G/2497e4057da3774d3b8de2e1991502ab>
