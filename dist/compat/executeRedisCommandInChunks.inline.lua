@@ -1,10 +1,15 @@
 -- Safe batched Redis command calls for Redis Lua scripts.
 -- Compatibility target: Redis embedded Lua 5.1 and local Lua 5.1-compatible runners.
 
-local unpack_values = unpack or (table and table.unpack)
+local function unpack_values(values, first_index, last_index)
+  first_index = first_index or 1
+  last_index = last_index or #values
 
-if unpack_values == nil then
-  error('redis_call_batched: neither unpack nor table.unpack is available')
+  if first_index > last_index then
+    return
+  end
+
+  return values[first_index], unpack_values(values, first_index + 1, last_index)
 end
 
 local DEFAULT_CHUNK_SIZE = 4000
